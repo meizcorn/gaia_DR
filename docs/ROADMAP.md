@@ -1,0 +1,21 @@
+# Roadmap
+
+Goal: find and characterise stellar streams in the Milky Way halo with machine learning on
+Gaia DR4, validated by recovering known streams, and measure what DR4 adds over DR3 by running
+the same pipeline on both releases.
+
+| # | Phase | Output | Key skills |
+|---|---|---|---|
+| 0 | **Research and access**: DR3 vs DR4 trade-offs, data volume, archive limits | [DR3_vs_DR4.md](DR3_vs_DR4.md) | Scoping, measuring before building |
+| 1 | **Development field (GD-1)**: download the GD-1 strip from DR3 and DR4, apply quality cuts, parallax bias, uncertainty inflation; stream-aligned coordinates (φ1, φ2); recover GD-1 with a simple PM + CMD filter | notebook + figure: GD-1 in DR3 vs DR4 | ADQL, astropy coordinates, data cleaning |
+| 2 | **Halo sample**: \|b\|>30°, ϖ<1 mas, G<20.5, RUWE<1.4, HEALPix-chunked async download to Parquet (~5 GB), DuckDB catalogue | `data/halo/*.parquet` | Big-data engineering on a laptop |
+| 3 | **Labels for validation**: `galstreams` tracks + published member lists, cross-matched to DR4 (`dr3_neighbourhood`) | per-star "known stream" labels | Building an evaluation set |
+| 4 | **Method A: anomaly detection (Via Machinae-style)**: normalizing flow / density estimate of PM given position+photometry in sky patches; flag overdense line-like structures (Hough/RANSAC) | candidate list + recall on known streams | Deep generative models, anomaly detection |
+| 5 | **Method B: 6D clustering**: orbits with `galpy`/`agama` for the RV sample; HDBSCAN in (E, L_z, J_R) | substructure groups | Physics-informed features, clustering |
+| 6 | **DR3 vs DR4**: identical pipeline on both; recall, significance, PM width per stream | the headline result | Controlled comparison |
+| 7 | **Candidate vetting + write-up**: isochrone consistency, metallicity coherence, interactive 3D sky viewer, RNAAS note | paper draft + demo | Scientific validation, communication |
+
+## Validation principle
+
+Recall on known streams comes first. A new candidate is only interesting once the pipeline
+demonstrably recovers GD-1, Pal 5, Orphan-Chenab, etc. at a known false-positive rate.

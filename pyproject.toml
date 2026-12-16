@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gaiastreams"
+version = "0.1.0"
+description = "Machine-learning search for stellar streams in Gaia DR4, with DR3 as baseline"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "meizcorn" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "polars>=1.0",
+    "duckdb>=1.0",
+    "astropy>=6.0",
+    "astroquery>=0.4.7",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.4",
+    "requests>=2.31",
+    "fsspec>=2024.2",
+    "aiohttp>=3.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "pre-commit>=3.7", "jupyterlab>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
