@@ -61,19 +61,26 @@ def columns(table: str) -> list[str]:
 def query(adql: str, name: str | None = None, timeout: float = 300.0):
     """Run an async ADQL job and return an astropy Table.
 
-    The job is submitted once; only the result download is retried, so a dropped or stalled
-    connection (``timeout`` seconds without data) does not re-run the query. The server-side job
-    is deleted afterwards to keep the 20 GB account quota free.
+    A dropped or stalled result download (``timeout`` seconds without data) is retried without
+    re-running the query; a job that failed on the server (e.g. a transient database error) is
+    resubmitted. Server-side jobs are deleted afterwards to keep the 20 GB account quota free.
     """
     gaia = login()
     socket.setdefaulttimeout(timeout)
-    job = retry(lambda: gaia.launch_job_async(adql, name=name, background=True))
-    log.info("job %s submitted", job.jobid)
-    table = retry(job.get_results)
-    try:
-        gaia.remove_jobs([job.jobid])
-    except Exception as exc:  # noqa: BLE001 - cleanup is best effort
-        log.warning("could not delete job %s: %s", job.jobid, exc)
+
+    def run_job():
+        job = retry(lambda: gaia.launch_job_async(adql, name=name, background=True))
+        log.info("job %s submitted", job.jobid)
+        try:
+            # a job that failed server-side (phase ERROR) cannot be re-downloaded: resubmit it
+            return retry(job.get_results, tries=3), job.jobid
+        finally:
+            try:
+                gaia.remove_jobs([job.jobid])
+            except Exception as exc:  # noqa: BLE001 - cleanup is best effort
+                log.warning("could not delete job %s: %s", job.jobid, exc)
+
+    table, _ = retry(run_job, tries=3, wait=30.0)
     return table
 
 
