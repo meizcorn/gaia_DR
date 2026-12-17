@@ -1,0 +1,77 @@
+"""Authenticated access to the ESA Gaia archive (TAP+).
+
+Credentials live outside the repository in ``~/.gaia_credentials`` (line 1 user, line 2
+password, chmod 600), or wherever ``$GAIA_CREDENTIALS`` points. They are passed straight to
+astroquery and never read or logged here.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import socket
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import TypeVar
+
+from astroquery.gaia import Gaia
+
+log = logging.getLogger(__name__)
+T = TypeVar("T")
+
+CREDENTIALS = Path(os.environ.get("GAIA_CREDENTIALS", "~/.gaia_credentials")).expanduser()
+
+_logged_in = False
+
+
+def retry(fn: Callable[[], T], tries: int = 5, wait: float = 10.0) -> T:
+    """Call ``fn`` with exponential backoff; the archive drops connections under load."""
+    for attempt in range(1, tries + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - network stack raises many types
+            if attempt == tries:
+                raise
+            delay = wait * 2 ** (attempt - 1)
+            log.warning("archive call failed (%s: %s); retry %d/%d in %.0fs",
+                        type(exc).__name__, exc, attempt, tries - 1, delay)
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
+def login() -> type[Gaia]:
+    """Log in once per process and return the astroquery Gaia handle."""
+    global _logged_in
+    if not _logged_in:
+        if not CREDENTIALS.exists():
+            raise FileNotFoundError(
+                f"{CREDENTIALS} not found: create it with your Gaia archive user and password"
+            )
+        retry(lambda: Gaia.login(credentials_file=str(CREDENTIALS)))
+        _logged_in = True
+    return Gaia
+
+
+def columns(table: str) -> list[str]:
+    gaia = login()
+    return [c.name for c in retry(lambda: gaia.load_table(table)).columns]
+
+
+def query(adql: str, name: str | None = None, timeout: float = 300.0):
+    """Run an async ADQL job and return an astropy Table.
+
+    The job is submitted once; only the result download is retried, so a dropped or stalled
+    connection (``timeout`` seconds without data) does not re-run the query. The server-side job
+    is deleted afterwards to keep the 20 GB account quota free.
+    """
+    gaia = login()
+    socket.setdefaulttimeout(timeout)
+    job = retry(lambda: gaia.launch_job_async(adql, name=name, background=True))
+    log.info("job %s submitted", job.jobid)
+    table = retry(job.get_results)
+    try:
+        gaia.remove_jobs([job.jobid])
+    except Exception as exc:  # noqa: BLE001 - cleanup is best effort
+        log.warning("could not delete job %s: %s", job.jobid, exc)
+    return table

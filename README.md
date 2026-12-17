@@ -14,13 +14,42 @@ than DR3, which should make fainter and more distant streams separable.
 | Phase | What | State |
 |---|---|---|
 | 0 | DR3 vs DR4 research, data volume and access measurements | done |
-| 1 | GD-1 development field in DR3 and DR4 | next |
-| 2 | Halo sample (~70 M stars, ~5 GB Parquet) | |
+| 1 | [GD-1 development field in DR3 and DR4](docs/gd1.md) | done |
+| 2 | Halo sample (~70 M stars, ~5 GB Parquet) | next |
 | 3 | Known-stream labels for validation | |
 | 4 | Anomaly detection in proper-motion space (Via Machinae-style) | |
 | 5 | 6D integral-of-motion clustering on the RV sample | |
 | 6 | DR3 vs DR4 comparison | |
 | 7 | Candidate vetting, write-up, interactive viewer | |
+
+## First result: GD-1 in DR3 vs DR4
+
+The GD-1 strip (φ1 −100°…+20°, φ2 −8°…+6°; 7.2 M DR3 and 7.5 M DR4 stars with G < 20.5,
+ϖ < 1 mas, RUWE < 1.4) was run through one data-driven selection on each release. The selection
+learns a proper-motion track, a colour–magnitude mask and a sky track from on-stream minus
+off-stream counts, with no hand-drawn polygons.
+
+![GD-1 DR3 vs DR4](docs/img/gd1_dr3_vs_dr4.png)
+
+| | DR3 | DR4 |
+|---|---|---|
+| Peak detection S/N | 149 (at 0.5 mas/yr) | **290** (at 0.25 mas/yr) |
+| Stream stars at 0.5 mas/yr window | 798 (97% pure) | **1,087** (98% pure) |
+| Median PM error of members | 0.27 mas/yr | **0.11 mas/yr** |
+| Observed PM spread, along / across stream | 0.46 / 0.51 mas/yr | **0.24 / 0.15** mas/yr |
+
+- **DR4 nearly doubles GD-1's significance.** Its proper motions are tight enough that a 0.25 mas/yr
+  window keeps 780 stream stars at 99% purity; in DR3 the same window keeps only 382.
+- **The stream's PM spread in DR3 is dominated by measurement error.** In DR4 the spread across the
+  stream (0.15 mas/yr) is close to the errors, so the remaining along-stream spread (0.24 mas/yr)
+  starts to resolve the stream's own velocity gradient and dispersion.
+- **Wide windows erase the difference.** At ≥1.5 mas/yr both releases give the same S/N, because
+  background dominates. A search tuned for DR3 would not see DR4's advantage. This matters for the
+  halo-wide search in phases 4–6.
+- Caveat: the PM track and CMD mask are learned from the same stars they score, so absolute S/N
+  values are optimistic. The DR3/DR4 comparison is fair because both get the identical procedure.
+
+Details: [docs/gd1.md](docs/gd1.md).
 
 - [docs/DR3_vs_DR4.md](docs/DR3_vs_DR4.md): release comparison, dataset sizes, access routes
 - [docs/ROADMAP.md](docs/ROADMAP.md): full plan
@@ -30,6 +59,17 @@ than DR3, which should make fainter and more distant streams separable.
 ```bash
 python3 -m venv .venv.nosync && ln -s .venv.nosync .venv   # .nosync: keep out of iCloud
 .venv/bin/pip install -e ".[dev]"
+```
+
+Bulk queries need a free [Gaia archive](https://gea.esac.esa.int/archive/) account. Put the
+user name on line 1 and password on line 2 of `~/.gaia_credentials` (`chmod 600`, outside the
+repo; override the path with `$GAIA_CREDENTIALS`).
+
+```bash
+python scripts/download_gd1.py dr3      # ~1 GB each, resumable, 24 async jobs
+python scripts/download_gd1.py dr4
+python scripts/gd1_compare.py           # docs/gd1.md + docs/img/gd1_dr3_vs_dr4.png
+pytest
 ```
 
 Data lives in `data.nosync/` (override with `$GAIA_DR_DATA`).
