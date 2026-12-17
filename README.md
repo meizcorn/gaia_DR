@@ -15,7 +15,7 @@ than DR3, which should make fainter and more distant streams separable.
 |---|---|---|
 | 0 | DR3 vs DR4 research, data volume and access measurements | done |
 | 1 | [GD-1 development field in DR3 and DR4](docs/gd1.md) | done |
-| 2 | Halo sample (~70 M stars, ~5 GB Parquet) | next |
+| 2 | Halo sample (|b| > 30°, ~70 M stars per release, HEALPix-chunked Parquet + DuckDB) | in progress |
 | 3 | Known-stream labels for validation | |
 | 4 | Anomaly detection in proper-motion space (Via Machinae-style) | |
 | 5 | 6D integral-of-motion clustering on the RV sample | |
@@ -69,6 +69,8 @@ repo; override the path with `$GAIA_CREDENTIALS`).
 python scripts/download_gd1.py dr3      # ~1 GB each, resumable, 24 async jobs
 python scripts/download_gd1.py dr4
 python scripts/gd1_compare.py           # docs/gd1.md + docs/img/gd1_dr3_vs_dr4.png
+python scripts/download_halo.py dr3     # phase 2: 124 HEALPix chunks, ~2 workers per release
+python scripts/download_halo.py dr4
 pytest
 ```
 

@@ -75,3 +75,23 @@ def query(adql: str, name: str | None = None, timeout: float = 300.0):
     except Exception as exc:  # noqa: BLE001 - cleanup is best effort
         log.warning("could not delete job %s: %s", job.jobid, exc)
     return table
+
+
+# Columns kept at full precision when downcasting; everything else float64 -> float32.
+_KEEP_F64 = {"ra", "dec", "l", "b"}
+
+
+def query_to_parquet(adql: str, path: Path, name: str | None = None,
+                     downcast: bool = False) -> int:
+    """Run ``adql`` and write the result atomically to ``path``; returns the row count."""
+    df = query(adql, name=name).to_pandas()
+    df.columns = [c.lower() for c in df.columns]
+    if downcast:
+        for c in df.columns:
+            if df[c].dtype == "float64" and c not in _KEEP_F64:
+                df[c] = df[c].astype("float32")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    df.to_parquet(tmp, index=False)
+    tmp.rename(path)
+    return len(df)

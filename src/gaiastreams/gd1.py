@@ -85,14 +85,8 @@ def download(release: str, overwrite: bool = False, root: Path = RAW) -> list[Pa
         if path.exists() and not overwrite:
             continue
         log.info("%s phi1 [%+.0f, %+.0f): querying", release, lo, hi)
-        table = archive.query(adql(release, lo, hi), name=f"gd1_{release}_{lo:+.0f}")
-        df = table.to_pandas()
-        df.columns = [c.lower() for c in df.columns]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        df.to_parquet(tmp, index=False)
-        tmp.rename(path)
-        log.info("%s phi1 [%+.0f, %+.0f): %d rows", release, lo, hi, len(df))
+        n = archive.query_to_parquet(adql(release, lo, hi), path, name=f"gd1_{release}_{lo:+.0f}")
+        log.info("%s phi1 [%+.0f, %+.0f): %d rows", release, lo, hi, n)
     return paths
 
 
