@@ -25,8 +25,15 @@ CREDENTIALS = Path(os.environ.get("GAIA_CREDENTIALS", "~/.gaia_credentials")).ex
 _logged_in = False
 
 
+def _unauthorized(exc: Exception) -> bool:
+    return "401" in str(exc) or getattr(exc, "code", None) == 401
+
+
 def retry(fn: Callable[[], T], tries: int = 5, wait: float = 10.0) -> T:
-    """Call ``fn`` with exponential backoff; the archive drops connections under load."""
+    """Call ``fn`` with exponential backoff; the archive drops connections under load.
+
+    An HTTP 401 means the archive session expired: log in again before the next attempt.
+    """
     for attempt in range(1, tries + 1):
         try:
             return fn()
@@ -37,12 +44,17 @@ def retry(fn: Callable[[], T], tries: int = 5, wait: float = 10.0) -> T:
             log.warning("archive call failed (%s: %s); retry %d/%d in %.0fs",
                         type(exc).__name__, exc, attempt, tries - 1, delay)
             time.sleep(delay)
+            if _unauthorized(exc) and _logged_in:
+                log.warning("session expired; logging in again")
+                login(force=True)
     raise AssertionError("unreachable")
 
 
-def login() -> type[Gaia]:
-    """Log in once per process and return the astroquery Gaia handle."""
+def login(force: bool = False) -> type[Gaia]:
+    """Log in once per process (or again with ``force``) and return the Gaia handle."""
     global _logged_in
+    if force:
+        _logged_in = False
     if not _logged_in:
         if not CREDENTIALS.exists():
             raise FileNotFoundError(
