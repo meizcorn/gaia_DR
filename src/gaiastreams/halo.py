@@ -91,3 +91,10 @@ def catalogue(release: str, root: Path = RAW):
 
     pattern = root / "halo" / release / f"hpx{LEVEL}_*.parquet"
     return duckdb.read_parquet(str(pattern))
+
+
+def count(release: str, root: Path = RAW) -> int:
+    import duckdb
+
+    pattern = root / "halo" / release / f"hpx{LEVEL}_*.parquet"
+    return duckdb.sql(f"SELECT COUNT(*) FROM read_parquet('{pattern}')").fetchall()[0][0]

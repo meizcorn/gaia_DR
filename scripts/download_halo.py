@@ -28,7 +28,7 @@ def main() -> None:
     for name in ("astroquery", "astropy"):
         logging.getLogger(name).setLevel(logging.WARNING)
     halo.download(args.release, workers=args.workers, overwrite=args.overwrite)
-    n = halo.catalogue(args.release).count("*").fetchone()[0]
+    n = halo.count(args.release)
     print(f"{args.release}: {n:,} halo stars")
 
 

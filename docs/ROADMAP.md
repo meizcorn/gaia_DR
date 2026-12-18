@@ -8,7 +8,7 @@ the same pipeline on both releases.
 |---|---|---|---|
 | 0 | **Research and access**: DR3 vs DR4 trade-offs, data volume, archive limits | [DR3_vs_DR4.md](DR3_vs_DR4.md) | Scoping, measuring before building |
 | 1 | **Development field (GD-1)**: download the GD-1 strip from DR3 and DR4, apply quality cuts, parallax bias (uncertainty inflation deferred to phase 2, where errors enter the model); stream-aligned coordinates (φ1, φ2); recover GD-1 with a simple PM + CMD filter | **done**: [gd1.md](gd1.md), DR4 S/N 290 vs DR3 149 | ADQL, astropy coordinates, data cleaning |
-| 2 | **Halo sample**: \|b\|>30°, ϖ<1 mas, G<20.5, RUWE<1.4, HEALPix-chunked async download to Parquet (~5 GB), DuckDB catalogue | `data/halo/*.parquet` | Big-data engineering on a laptop |
+| 2 | **Halo sample**: \|b\|>30°, ϖ<1 mas, G<20.5, RUWE<1.4, HEALPix-chunked async download to Parquet (~5 GB), DuckDB catalogue | **done**: [halo.md](halo.md); 66.6 M / 69.1 M stars, 14.7 GB, DR4 PM errors 2.9× smaller | Big-data engineering on a laptop |
 | 3 | **Labels for validation**: `galstreams` tracks + published member lists, cross-matched to DR4 (`dr3_neighbourhood`) | per-star "known stream" labels | Building an evaluation set |
 | 4 | **Method A: anomaly detection (Via Machinae-style)**: normalizing flow / density estimate of PM given position+photometry in sky patches; flag overdense line-like structures (Hough/RANSAC) | candidate list + recall on known streams | Deep generative models, anomaly detection |
 | 5 | **Method B: 6D clustering**: orbits with `galpy`/`agama` for the RV sample; HDBSCAN in (E, L_z, J_R) | substructure groups | Physics-informed features, clustering |

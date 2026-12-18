@@ -15,8 +15,8 @@ than DR3, which should make fainter and more distant streams separable.
 |---|---|---|
 | 0 | DR3 vs DR4 research, data volume and access measurements | done |
 | 1 | [GD-1 development field in DR3 and DR4](docs/gd1.md) | done |
-| 2 | Halo sample (|b| > 30°, ~70 M stars per release, HEALPix-chunked Parquet + DuckDB) | in progress |
-| 3 | Known-stream labels for validation | |
+| 2 | [Halo sample](docs/halo.md): \|b\| > 30°, 66.6 M (DR3) / 69.1 M (DR4) stars, HEALPix-chunked Parquet + DuckDB | done |
+| 3 | Known-stream labels for validation | next |
 | 4 | Anomaly detection in proper-motion space (Via Machinae-style) | |
 | 5 | 6D integral-of-motion clustering on the RV sample | |
 | 6 | DR3 vs DR4 comparison | |
