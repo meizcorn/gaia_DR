@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -70,18 +71,30 @@ def columns(table: str) -> list[str]:
     return [c.name for c in retry(lambda: gaia.load_table(table)).columns]
 
 
-def query(adql: str, name: str | None = None, timeout: float = 300.0):
+def query(adql: str, name: str | None = None, timeout: float = 300.0, upload=None,
+          upload_name: str = "upload"):
     """Run an async ADQL job and return an astropy Table.
 
     A dropped or stalled result download (``timeout`` seconds without data) is retried without
     re-running the query; a job that failed on the server (e.g. a transient database error) is
     resubmitted. Server-side jobs are deleted afterwards to keep the 20 GB account quota free.
+    ``upload`` (an astropy Table) is sent as ``tap_upload.<upload_name>``.
     """
     gaia = login()
     socket.setdefaulttimeout(timeout)
 
+    def launch():
+        if upload is None:
+            return gaia.launch_job_async(adql, name=name, background=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{upload_name}.xml"
+            upload.write(path, format="votable")
+            return gaia.launch_job_async(adql, name=name, background=True,
+                                         upload_resource=str(path),
+                                         upload_table_name=upload_name)
+
     def run_job():
-        job = retry(lambda: gaia.launch_job_async(adql, name=name, background=True))
+        job = retry(launch)
         log.info("job %s submitted", job.jobid)
         try:
             # a job that failed server-side (phase ERROR) cannot be re-downloaded: resubmit it
