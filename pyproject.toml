@@ -28,6 +28,8 @@ dependencies = [
     "tabulate>=0.9",
     "astropy-healpix>=1.0",
     "galstreams>=1.2",
+    "torch>=2.2",
+    "zuko>=1.1",
 ]
 
 [project.optional-dependencies]
@@ -47,3 +49,4 @@ select = ["E", "F", "I", "UP", "B", "NPY"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["slow: trains a small normalizing flow (~1 min)"]
