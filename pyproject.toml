@@ -30,6 +30,7 @@ dependencies = [
     "galstreams>=1.2",
     "torch>=2.2",
     "zuko>=1.1",
+    "galpy>=1.9",
 ]
 
 [project.optional-dependencies]

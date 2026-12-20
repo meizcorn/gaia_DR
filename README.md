@@ -18,8 +18,8 @@ than DR3, which should make fainter and more distant streams separable.
 | 2 | [Halo sample](docs/halo.md): \|b\| > 30°, 66.6 M (DR3) / 69.1 M (DR4) stars, HEALPix-chunked Parquet + DuckDB | done |
 | 3 | [Known-stream labels](docs/labels.md): STREAMFINDER DR3 members mapped to DR4, galstreams footprints | done |
 | 4 | [PM anomaly detection](docs/anomaly.md): flow background + local overdensity; DR4 detects 31 of 69 known streams vs 22 in DR3 | done |
-| 5 | 6D integral-of-motion clustering on the RV sample | next |
-| 6 | DR3 vs DR4 comparison | |
+| 5 | [6D integrals-of-motion clustering](docs/iom.md): HDBSCAN in (E, L_z, L_⊥) with a local-shuffle null; DR4 has 2.1× the 6D halo stars, 1.6× tighter integrals, 217 vs 93 significant clusters | done |
+| 6 | DR3 vs DR4 comparison | next |
 | 7 | Candidate vetting, write-up, interactive viewer | |
 
 ## First result: GD-1 in DR3 vs DR4
@@ -74,6 +74,7 @@ python scripts/download_halo.py dr4
 python scripts/build_labels.py          # phase 3: known-stream labels (one archive query)
 python scripts/run_anomaly.py dr4       # phase 4: ~1 min per patch, 2 workers; then dr3
 python scripts/anomaly_summary.py
+python scripts/iom_summary.py           # phase 5: IoM clustering of the 6D sample, ~15 min
 pytest
 ```
 
