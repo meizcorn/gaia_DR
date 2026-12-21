@@ -90,12 +90,16 @@ def load_patch(release: str, pixel: int) -> pd.DataFrame:
     """Cleaned stars within ``patch_radius`` of the pixel centre, in the local frame.
 
     Adds xi, eta (deg), mu_xi, mu_eta (mas/yr), pm_err and ``core`` (star is in ``pixel``).
-    Sources with proper motion below PM_SNR_MIN sigma are removed.
+    Sources with proper motion below PM_SNR_MIN sigma are removed. Release ``dr4_dr3err`` reads
+    DR4 and degrades its astrometry to DR3 precision (``degrade.py``) before any cut.
     """
     import astropy.units as u
     import pyarrow.parquet as pq
     from astropy.coordinates import SkyCoord
 
+    from . import degrade
+
+    data = degrade.data_release(release)
     hp = _hp()
     nb = hp.neighbours(pixel)
     pixels = sorted({pixel, *[int(p) for p in nb if p >= 0]})
@@ -103,16 +107,18 @@ def load_patch(release: str, pixel: int) -> pd.DataFrame:
     radius = patch_radius(pixel)
     frames = []
     for p in pixels:  # filter each chunk as it is read: keeps peak memory near one chunk
-        path = halo.chunk_path(release, p)
+        path = halo.chunk_path(data, p)
         if not path.exists():
             continue
-        part = pq.read_table(path, columns=COLUMNS + RELEASE_COLUMNS[release]).to_pandas()
+        part = pq.read_table(path, columns=COLUMNS + RELEASE_COLUMNS[data]).to_pandas()
         sep = SkyCoord(part.ra.to_numpy() * u.deg, part.dec.to_numpy() * u.deg).separation(
             centre).deg
         part = part[sep < radius]
         frames.append(part[~in_mask(part.ra.to_numpy(), part.dec.to_numpy())])
     df = pd.concat(frames, ignore_index=True)
-    df = quality.clean(df, release)
+    if release != data:
+        df = degrade.degrade(df)
+    df = quality.clean(df, data)
     c = SkyCoord(ra=df.ra.to_numpy() * u.deg, dec=df.dec.to_numpy() * u.deg,
                  pm_ra_cosdec=df.pmra.to_numpy(np.float64) * u.mas / u.yr,
                  pm_dec=df.pmdec.to_numpy(np.float64) * u.mas / u.yr)

@@ -15,7 +15,7 @@ from gaiastreams import anomaly  # noqa: E402
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("release", choices=["dr3", "dr4"])
+    ap.add_argument("release", choices=["dr3", "dr4", "dr4_dr3err"])
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--threads", type=int, default=2, help="torch threads per worker")
     args = ap.parse_args()

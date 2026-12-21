@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from . import anomaly, known
+from .degrade import data_release
 
 Z_MIN = 4.0
 SKY_SCALE = 0.75     # deg
@@ -92,7 +93,7 @@ def describe(df: pd.DataFrame, labels: np.ndarray) -> pd.DataFrame:
 def match_known(df: pd.DataFrame, labels: np.ndarray, cands: pd.DataFrame, release: str,
                 members: pd.DataFrame, footprint: pd.DataFrame) -> pd.DataFrame:
     """Add the best-matching STREAMFINDER stream and galstreams track to each candidate."""
-    col = f"{release}_source_id"
+    col = f"{data_release(release)}_source_id"
     mem = (members.dropna(subset=[col]).drop_duplicates(col)
            .assign(source_id=lambda d: d[col].astype("int64"))[["source_id", "name"]])
     foot = footprint[footprint.dpm.isna() | (footprint.dpm < FOOT_DPM)][["source_id", "stream"]]
@@ -117,8 +118,8 @@ def stream_recall(release: str, members: pd.DataFrame, zall: pd.DataFrame,
     AUC of z (members vs all stars), and whether a candidate holds >= MATCH_MIN members."""
     from sklearn.metrics import roc_auc_score
 
-    col = f"{release}_source_id"
-    mem = members[members[f"in_{release}_sample"]].dropna(subset=[col])
+    col = f"{data_release(release)}_source_id"
+    mem = members[members[f"in_{data_release(release)}_sample"]].dropna(subset=[col])
     z = zall.set_index("source_id").z
     z = z[~z.index.duplicated()]
     zz = np.nan_to_num(z.to_numpy(), neginf=-10.0)
@@ -176,7 +177,7 @@ def run(release: str, members: pd.DataFrame | None = None):
     """Candidates and recall for one release."""
     if members is None:
         members = pd.read_parquet(known.LABELS / "streamfinder_members.parquet")
-    footprint = pd.read_parquet(known.LABELS / f"footprint_{release}.parquet",
+    footprint = pd.read_parquet(known.LABELS / f"footprint_{data_release(release)}.parquet",
                                 columns=["source_id", "stream", "dpm"])
     df = load_scores(release)
     labels = cluster(df)
