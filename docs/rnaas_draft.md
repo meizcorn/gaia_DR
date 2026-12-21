@@ -66,7 +66,7 @@ most where DR3 errors were comparable to stream widths: faint, distant and kinem
 streams.
 
 Code and full results: https://github.com/meizcorn/gaia_DR (docs/comparison.md,
-docs/vetting.md). Figure: docs/img/comparison.png.
+docs/vetting.md). Interactive viewer: https://meizcorn.github.io/gaia_DR/viewer.html. Figure: docs/img/comparison.png.
 
 ## References
 
