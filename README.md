@@ -20,7 +20,7 @@ than DR3, which should make fainter and more distant streams separable.
 | 4 | [PM anomaly detection](docs/anomaly.md): flow background + local overdensity; DR4 detects 31 of 69 known streams vs 22 in DR3 | done |
 | 5 | [6D integrals-of-motion clustering](docs/iom.md): HDBSCAN in (E, L_z, L_⊥) with a local-shuffle null; DR4 has 2.1× the 6D halo stars, 1.6× tighter integrals, 217 vs 93 significant clusters | done |
 | 6 | [DR3 vs DR4](docs/comparison.md) with a control run (DR4 degraded to DR3 errors): 20 → 21 → 29 streams detected, so the gain is precision, not new sources | done |
-| 7 | Candidate vetting, write-up, interactive viewer | next |
+| 7 | [Candidate vetting](docs/vetting.md) (CMD, parallax, rotation, RR Lyrae, XP [M/H], DR3 persistence; calibrated on 40 known-stream clusters), [3D viewer](docs/viewer.html), [research-note draft](docs/rnaas_draft.md): 1 of 22 unmatched DR4 candidates survives | done |
 
 ## First result: GD-1 in DR3 vs DR4
 
@@ -77,6 +77,8 @@ python scripts/anomaly_summary.py
 python scripts/iom_summary.py           # phase 5: IoM clustering of the 6D sample, ~15 min
 python scripts/run_anomaly.py dr4_dr3err  # phase 6 control: DR4 with DR3 errors, ~1 h
 python scripts/compare_summary.py       # phase 6: docs/comparison.md
+python scripts/vet_candidates.py        # phase 7: docs/vetting.md (two archive queries, cached)
+python scripts/build_viewer.py          # phase 7: docs/viewer.html (download and open locally)
 pytest
 ```
 
